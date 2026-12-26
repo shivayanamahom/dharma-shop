@@ -43,22 +43,23 @@ final class Products
             ? ['products' => ProductModuleRegistry::products(), 'groups' => ProductModuleRegistry::groups()]
             : ['products' => [], 'groups' => []];
         $query = $this->candidates($params, $levels, $mode, $recent, $exclusions);
-        $direction = $mode === 'recent' ? 'ASC' : ((string) $params->get('sort_direction', 'DESC') === 'ASC' ? 'ASC' : 'DESC');
+        $isRandom = $mode !== 'recent' && (string) $params->get('sort', 'created') === 'random';
+        $direction = ($mode === 'recent' || $isRandom) ? 'ASC' : ((string) $params->get('sort_direction', 'DESC') === 'ASC' ? 'ASC' : 'DESC');
         $sort = match ((string) $params->get('sort', 'created')) {
-            'price' => 'p.price_min', 'title' => 'p.title', default => 'p.created',
+            'price' => 'p.price_min', 'title' => 'p.title', 'random' => 'RAND()', default => 'p.created',
         };
         if ($mode === 'recent') { $sort = 'FIELD(p.id,' . implode(',', array_map('intval', $recent)) . ')'; }
 
-        $cacheable = $mode !== 'recent' && !((int) $params->get('exclude_duplicates', 0) === 1 && ProductModuleRegistry::hasPersonalized());
+        $cacheable = $mode !== 'recent' && !$isRandom && !((int) $params->get('exclude_duplicates', 0) === 1 && ProductModuleRegistry::hasPersonalized());
 
         if ($grouped) {
             $listing = new GroupListing($this->db);
             $this->applyGroupContext($listing, $query, $params, $levels, $mode === 'recent');
             $result = $listing->representatives($query, $sort, $direction);
 
-            if ($mode === 'recent') {
+            if ($mode === 'recent' || $isRandom) {
                 $this->selectProducts($result);
-                $result->order('listing_ranked.listing_sort ' . $direction)->order('p.id ASC');
+                $result->order($isRandom ? 'RAND()' : ('listing_ranked.listing_sort ' . $direction))->order('p.id ASC');
                 $items = $this->db->setQuery($result, 0, $limit)->loadObjectList();
             } else {
                 $idQuery = (clone $result)->select('p.id')->order('listing_ranked.listing_sort ' . $direction)->order('p.id ASC');
@@ -77,9 +78,10 @@ final class Products
                 foreach ($items as $item) { $item->module_card_scope = $scopeContext; }
             }
         } else {
-            if ($mode === 'recent') {
+            if ($mode === 'recent' || $isRandom) {
                 $this->selectProducts($query);
-                $query->order($sort . ' ' . $direction)->order('p.id DESC');
+                $query->order($isRandom ? 'RAND()' : ($sort . ' ' . $direction));
+                if (!$isRandom) { $query->order('p.id DESC'); }
                 $items = $this->db->setQuery($query, 0, $limit)->loadObjectList();
             } else {
                 $idQuery = (clone $query)->select('p.id')->order($sort . ' ' . $direction)->order('p.id DESC');

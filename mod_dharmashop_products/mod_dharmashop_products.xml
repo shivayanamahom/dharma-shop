@@ -36,6 +36,7 @@
                     <option value="created">MOD_DHARMASHOP_PRODUCTS_SORT_NEW</option>
                     <option value="price">MOD_DHARMASHOP_PRODUCTS_SORT_PRICE</option>
                     <option value="title">MOD_DHARMASHOP_PRODUCTS_SORT_TITLE</option>
+                    <option value="random">MOD_DHARMASHOP_PRODUCTS_SORT_RANDOM</option>
                 </field>
                 <field name="sort_direction" type="list" default="DESC" filter="cmd" validate="options" showon="source:new[AND]sort:created,price,title" label="MOD_DHARMASHOP_PRODUCTS_DIRECTION">
                     <option value="DESC">MOD_DHARMASHOP_PRODUCTS_DESC</option>

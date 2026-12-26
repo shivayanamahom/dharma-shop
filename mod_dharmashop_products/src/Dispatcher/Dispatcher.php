@@ -28,7 +28,8 @@ final class Dispatcher extends AbstractModuleDispatcher
         $app = $this->getApplication();
         $params = $data['params'];
         $source = in_array((string) $params->get('source', 'new'), ['new', 'recent'], true) ? (string) $params->get('source', 'new') : 'new';
-        if ($source === 'recent' || (int) $params->get('exclude_duplicates', 0) === 1) { $app->allowCache(false); }
+        $isRandom = $source === 'new' && (string) $params->get('sort', 'created') === 'random';
+        if ($source === 'recent' || $isRandom || (int) $params->get('exclude_duplicates', 0) === 1) { $app->allowCache(false); }
         try {
             $app->bootComponent('com_dharmashop');
             $repository = new Products(Factory::getContainer()->get('DatabaseDriver'), $app);
