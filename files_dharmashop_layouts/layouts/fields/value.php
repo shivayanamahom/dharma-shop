@@ -25,7 +25,10 @@ if ($field->type === 'video') {
 $values = (array) $field->values;
 $format = (string) $field->format;
 $escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$filter = new InputFilter(['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a', 'span', 'h2', 'h3', 'blockquote'], ['href', 'title', 'class']);
+$filter = new InputFilter(
+    ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a', 'span', 'div', 'h2', 'h3', 'h4', 'h5', 'blockquote', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col'],
+    ['href', 'title', 'class', 'colspan', 'rowspan', 'scope']
+);
 $text = static fn (object $value): string => !empty($value->html)
     ? $filter->clean((string) $value->text, 'HTML') : $escape($value->text);
 ?>
