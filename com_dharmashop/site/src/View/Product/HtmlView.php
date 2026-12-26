@@ -156,9 +156,16 @@ class HtmlView extends BaseHtmlView
                 }
             }
             $saleEnd = !empty($this->item->sale_end_timestamp) ? gmdate('Y-m-d', (int) $this->item->sale_end_timestamp) : null;
+            $productDescription = ProductValues::introtext($this->text((string) $this->item->introtext));
+            if ($productDescription === '') {
+                $productDescription = ProductValues::introtext($this->text((string) $this->item->fulltext));
+            }
+            if ($productDescription === '') {
+                $productDescription = $this->seo->description;
+            }
             $content = new ProductMetadata(
                 (string) $this->item->title, (string) $this->item->sku, (string) $this->item->brand_title,
-                ProductValues::introtext($this->text((string) $this->item->introtext)),
+                $productDescription,
                 ImageUrl::resolve((string) $this->item->cover, 'seo.social'), $offerPrice,
                 strtoupper(trim((string) $this->params->get('currency_code', 'RUB'))), (bool) $this->item->offer_in_stock,
                 $images, $properties,
@@ -327,7 +334,7 @@ class HtmlView extends BaseHtmlView
         $pathway = Factory::getApplication()->getPathway();
 
         foreach ($this->item->category_path as $category) {
-            $pathway->addItem($category->title, Route::_('index.php?option=com_dharmashop&view=category&id=' . $category->id, false));
+            $pathway->addItem($category->title, 'index.php?option=com_dharmashop&view=category&id=' . (int) $category->id);
         }
 
         $pathway->addItem($this->seo->breadcrumb !== '' ? $this->seo->breadcrumb : (string) $this->item->title, '');

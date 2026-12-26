@@ -112,7 +112,7 @@ class HtmlView extends BaseHtmlView
             } elseif ($pastMenu) {
                 $meta = $service->resolve($taxonomy->area, $ancestor, CategoryValues::build($taxonomy->area, $ancestor, $chain, $model, $this->money),
                     new Registry(), $this->absoluteRoute((int) $ancestor->id), prepareImage: false);
-                $app->getPathway()->addItem($meta->breadcrumb, $this->categoryRoute((int) $ancestor->id));
+                $app->getPathway()->addItem($meta->breadcrumb, 'index.php?option=com_dharmashop&view=' . $taxonomy->pageView . '&id=' . (int) $ancestor->id);
             }
             $chain[] = $ancestor;
         }
