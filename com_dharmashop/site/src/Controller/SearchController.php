@@ -128,17 +128,18 @@ class SearchController extends BaseController
             // Артикулы вариантов по умолчанию — одним запросом на все подсказки.
             $db = Factory::getContainer()->get(DatabaseInterface::class);
             $ids = implode(',', array_map(static fn (object $product): int => (int) $product->id, $products));
-            $skus = $db->setQuery('SELECT product_id, sku FROM ' . $db->quoteName('#__dharmashop_variants') . ' WHERE is_default = 1 AND product_id IN (' . $ids . ')')->loadAssocList('product_id', 'sku');
+            $skus = $db->setQuery('SELECT product_id, COALESCE(sku, \'\') AS sku FROM ' . $db->quoteName('#__dharmashop_variants') . ' WHERE is_default = 1 AND product_id IN (' . $ids . ')')->loadAssocList('product_id', 'sku');
         }
 
         foreach ($products as $product) {
+            $sku = $skus[(int) $product->id] ?? '';
             $items[] = [
                 'id' => (int) $product->id,
                 'title' => (string) $product->title,
                 'url' => Route::_('index.php?option=com_dharmashop&view=product&id=' . (int) $product->id . '&catid=' . (int) $product->catid, false),
                 'image' => ImageUrl::resolve((string) $product->cover, 'search.module'),
                 'category' => (string) ($product->category_title ?? ''),
-                'sku' => (string) ($skus[(int) $product->id] ?? ''),
+                'sku' => is_scalar($sku) ? (string) $sku : '',
                 'price' => $money->range($product->price_min, $product->price_max, !empty($product->price_free)),
                 'in_stock' => (int) $product->in_stock === 1,
             ];
